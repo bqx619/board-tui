@@ -1,0 +1,27 @@
+[package]
+name = "board-tui"
+description = "A fast, beautiful terminal UI for Vercel Board"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "board-tui"
+path = "src/main.rs"
+
+[dependencies]
+board-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+time.workspace = true
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+unicode-width = "0.2"
+unicode-segmentation = "1"
+pulldown-cmark = { version = "0.13", default-features = false }
+nucleo-matcher = "0.3"
+toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+lexopt = "0.3"
+
+[lints]
+workspace = true

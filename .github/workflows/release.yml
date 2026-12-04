@@ -1,0 +1,143 @@
+# Builds the release binaries when a version tag is pushed (git tag v0.1.0 && git push origin v0.1.0),
+# publishes them on the GitHub release for that tag (made here, or added to one made on github.com),
+# and updates the Homebrew formula in Formula/.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build again, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: The tag matches Cargo.toml
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG, but Cargo.toml says version $version"
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build
+        shell: bash
+        run: cargo build --profile dist --locked -p board-tui --target ${{ matrix.target }}
+
+      - name: Sign (ad hoc, macOS)
+        if: contains(matrix.target, 'apple')
+        run: codesign --force --sign - target/${{ matrix.target }}/dist/board-tui
+
+      - name: Package
+        shell: bash
+        run: |
+          name=board-tui-${{ matrix.target }}
+          mkdir -p "stage/$name" out
+          case "${{ matrix.target }}" in
+            *windows*) bin=board-tui.exe ;;
+            *) bin=board-tui ;;
+          esac
+          cp "target/${{ matrix.target }}/dist/$bin" README.md README.zh-CN.md LICENSE "stage/$name/"
+          cd "stage/$name"
+          case "${{ matrix.target }}" in
+            *windows*) 7z a -tzip "../../out/$name.zip" "$bin" README.md README.zh-CN.md LICENSE ;;
+            *) tar -czf "../../out/$name.tar.gz" "$bin" README.md README.zh-CN.md LICENSE ;;
+          esac
+
+      - name: Smoke test
+        if: "!contains(matrix.target, 'x86_64-apple')"
+        shell: bash
+        run: ./stage/board-tui-${{ matrix.target }}/board-tui --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: out
+        run: sha256sum *.tar.gz *.zip | tee SHA256SUMS
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            pre=""
+            case "$TAG" in *-*) pre="--prerelease" ;; esac
+            gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "board-tui $TAG" $pre
+          fi
+
+  homebrew:
+    name: Homebrew formula
+    needs: release
+    if: ${{ !contains(inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Update Formula/board-tui.rb
+        run: |
+          cd out && sha256sum *.tar.gz > SHA256SUMS && cd ..
+          mkdir -p Formula
+          sh scripts/homebrew-formula.sh "$TAG" "$GITHUB_REPOSITORY" out/SHA256SUMS > Formula/board-tui.rb
+          git config user.name bqx619
+          git config user.email bqx619@gmail.com
+          git add Formula/board-tui.rb
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Homebrew: board-tui ${TAG#v}"
+          git push origin HEAD:${{ github.event.repository.default_branch }}

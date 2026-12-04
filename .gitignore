@@ -1,0 +1,25 @@
+# Build output
+/target/
+/dist/
+**/*.rs.bk
+
+# Scratch screenshots (the ones in docs/screenshots are kept)
+/shots/
+*.svg.tmp
+
+# Local settings and secrets: never committed
+.claude/settings.local.json
+.env
+.env.*
+*.pem
+*.key
+auth.json
+
+# Editors and systems
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
