@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks the message of every commit (git config core.hooksPath .githooks turns this on).
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-commit-msg.sh" "$1"
