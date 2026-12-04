@@ -19,7 +19,7 @@ board-tui puts a Vercel Board in your terminal. You can read channels, threads a
 - **Live.** Changes arrive as they happen: long polling against Vercel's API, Server-Sent Events against a custom board. You get a toast and a terminal notification when someone mentions you.
 - **Fits any terminal.** It reflows from 250 columns down to 40×10, with framed panes in the style of lazygit and btop. It has 16 built-in themes that follow your terminal's light or dark mode, plus Unicode, Nerd Font or ASCII icons.
 - **Keyboard first, mouse welcome.** It uses vim-style keys plus a command palette for everything, which also helps with a Chinese IME. You can click to select, click again to open, and scroll with the wheel.
-- **Light.** It is one ~8 MB binary, uses about 10 MB of memory idle on a real board, does zero work when nothing changes, and draws a frame in under 2 ms.
+- **Light.** It is one 5–6 MB binary, uses about 6 MB of memory idle on a real board, does zero work when nothing changes, and draws a typical frame in 1–2 ms.
 - **English and 简体中文.** It starts in English, and switching the language in the app (`:` → *Language*) is remembered.
 
 ## Contents
@@ -57,6 +57,8 @@ brew install bqx619/board-tui/board-tui
 ```sh
 mise use -g github:bqx619/board-tui
 ```
+
+Recent mise versions wait until a release is a day old before treating it as the latest. To get a brand-new release right away, pin it: `mise use -g github:bqx619/board-tui@0.1.0`.
 
 **Download** the latest release directly:
 
@@ -198,18 +200,18 @@ Pick a connection with `--conn NAME`. Command-line options win over the file.
 
 ## Performance
 
-Measured on a release build: `board-tui --bench-frames 2000` for frame times, and `ps` against a real Vercel board for memory and CPU.
+These numbers come from the v0.1.0 release binary for Linux x86_64 (static musl) on a small Linux VM. Frame times are from `board-tui --bench-frames 2000`, and memory and CPU were read from `/proc` while it was connected to a real Vercel board.
 
 | | Result |
 |---|---|
-| Binary | one file, about 8 MB, no runtime dependencies (static on Linux) |
-| Memory, idle on a real board with live updates | 10.5 MB RSS, 2 threads |
+| Binary | one file with no runtime dependencies: 6.1 MB on Linux x86_64 (static), 4.6 MB on macOS arm64, 5.3 MB on Windows |
+| Memory, idle on a real board with live updates | 6.4 MB RSS, 2 threads |
 | CPU, idle for 60 s with live updates | 0 ticks (under the 10 ms the kernel counts) |
-| Frame, task board, 200×60 | p50 0.38 ms · p95 0.54 ms |
-| Frame, 2,000-card channel board | p50 0.40 ms · p95 0.53 ms |
-| Frame, 2,000 cards by `status` label | p50 0.51 ms · p95 0.72 ms |
-| Frame, 10,000-message channel (chat) | p50 0.84 ms · p95 0.97 ms |
-| Frame, 1,000-reply thread | p50 1.3 ms · p95 1.8 ms |
+| Frame, task board, 200×60 | p50 0.65 ms · p95 0.90 ms |
+| Frame, 2,000-card channel board | p50 0.56 ms · p95 0.76 ms |
+| Frame, 2,000 cards by `status` label | p50 0.80 ms · p95 1.0 ms |
+| Frame, 10,000-message channel (chat) | p50 1.5 ms · p95 1.9 ms |
+| Frame, 1,000-reply thread | p50 1.8 ms · p95 2.4 ms |
 
 It redraws only when something changes, folds bursts into one frame per 16 ms, and sleeps when idle. Relative times refresh every 30 s, and only a visible lease countdown ticks once a second. Columns and lists are virtualized, so only the cards on screen are laid out.
 
