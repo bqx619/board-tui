@@ -466,7 +466,7 @@ fn footer(buf: &mut Buffer, r: Rect, app: &App) -> Option<(u16, u16)> {
             let st = app.store.stats();
             let dot = Span::styled(format!(" {} ", app.icons.dot), t.dim().patch(raise));
             let msgs = Span::styled(format!("{} {}", fmt::count(st.messages), K::DebugMessages.get()), t.muted().patch(raise));
-            let threads = Span::styled(K::ThreadsCount.fill(fmt::count(st.threads)), t.muted().patch(raise));
+            let threads = Span::styled(K::ThreadsCount.count(fmt::count(st.threads)), t.muted().patch(raise));
             vec![vec![msgs.clone(), dot, threads], vec![Span::styled(fmt::count(st.messages), t.muted().patch(raise))], vec![]]
         };
         let want = hints.len().min(3);

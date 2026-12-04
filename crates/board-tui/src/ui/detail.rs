@@ -96,7 +96,7 @@ fn block(app: &App, item: &DItem, w: u16, raw: bool, is_root: bool, replies: usi
             }
             out.push(Line::default());
             if is_root {
-                let label = if replies == 0 { K::NoReplies.get().to_string() } else { K::ThreadReplies.fill(replies) };
+                let label = if replies == 0 { K::NoReplies.get().to_string() } else { K::ThreadReplies.count(replies) };
                 let lw = width(&label) + 2;
                 let left = (bw as usize).saturating_sub(lw) / 2;
                 let right = (bw as usize).saturating_sub(lw + left);

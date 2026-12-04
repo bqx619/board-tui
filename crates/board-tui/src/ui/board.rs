@@ -84,7 +84,7 @@ pub fn status(app: &App) -> Vec<Vec<Span<'static>>> {
     let total = app.columns().total;
     let held = app.held_count();
     let counts = |long: bool| {
-        let mut v = vec![Span::styled(if long { K::CardsCount.fill(total) } else { total.to_string() }, t.muted().patch(raise))];
+        let mut v = vec![Span::styled(if long { K::CardsCount.count(total) } else { total.to_string() }, t.muted().patch(raise))];
         if held > 0 {
             v.push(dot());
             v.push(Span::styled(if long { K::HeldCount.fill(held) } else { format!("◆{held}") }, t.warn().patch(raise)));

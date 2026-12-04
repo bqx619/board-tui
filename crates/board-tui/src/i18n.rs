@@ -321,6 +321,19 @@ impl K {
     pub fn fill(self, arg: impl std::fmt::Display) -> String {
         self.get().replacen("{}", &arg.to_string(), 1)
     }
+
+    /// A count such as "{} replies", in the singular when it shows 1: "1 reply", "1 card".
+    pub fn count(self, n: impl std::fmt::Display) -> String {
+        let n = n.to_string();
+        let s = self.fill(&n);
+        if n != "1" || lang() != Lang::En {
+            return s;
+        }
+        match s.strip_suffix("ies") {
+            Some(stem) => format!("{stem}y"),
+            None => s.strip_suffix('s').map_or(s.clone(), str::to_string),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -336,6 +349,18 @@ mod tests {
         }
         set_lang(Lang::Zh);
     }
+    #[test]
+    fn counts_of_one_are_singular() {
+        set_lang(Lang::En);
+        assert_eq!(K::ThreadReplies.count(1), "1 reply");
+        assert_eq!(K::ThreadReplies.count(2), "2 replies");
+        assert_eq!(K::CardsCount.count(1), "1 card");
+        assert_eq!(K::ThreadsCount.count("1"), "1 thread");
+        assert_eq!(K::EventsCount.count(11), "11 events");
+        set_lang(Lang::Zh);
+        assert_eq!(K::ThreadReplies.count(1), "1 条回复");
+    }
+
     #[test]
     fn fill_replaces_placeholder() {
         set_lang(Lang::En);

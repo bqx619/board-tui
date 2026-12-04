@@ -29,9 +29,9 @@ pub fn draw(buf: &mut Buffer, r: Rect, app: &App) -> Option<(u16, u16)> {
     let (title, count): (Vec<Span<'static>>, String) = match &app.view {
         View::Channel(c) => {
             let n = app.store.channel(c).and_then(|x| x.count_hint).map_or(app.store.channel_threads(c).len(), |n| n as usize);
-            (vec![Span::styled("# ", t.dim()), Span::styled(c.clone(), title_style(app, focused))], K::ThreadsCount.fill(fmt::count(n)))
+            (vec![Span::styled("# ", t.dim()), Span::styled(c.clone(), title_style(app, focused))], K::ThreadsCount.count(fmt::count(n)))
         }
-        View::Activity => (vec![Span::styled(K::Activity.get(), title_style(app, focused))], K::EventsCount.fill(app.store.activity().len())),
+        View::Activity => (vec![Span::styled(K::Activity.get(), title_style(app, focused))], K::EventsCount.count(app.store.activity().len())),
         View::Mentions => {
             let mut v = vec![Span::styled(K::Mentions.get(), title_style(app, focused))];
             if !app.caps.search {
@@ -39,7 +39,7 @@ pub fn draw(buf: &mut Buffer, r: Rect, app: &App) -> Option<(u16, u16)> {
             }
             (v, app.store.mention_count().to_string())
         }
-        View::Tasks => (vec![Span::styled(K::Tasks.get(), title_style(app, focused))], K::TasksCount.fill(app.nav_count(&View::Tasks))),
+        View::Tasks => (vec![Span::styled(K::Tasks.get(), title_style(app, focused))], K::TasksCount.count(app.nav_count(&View::Tasks))),
     };
     let mut cursor = None;
     let mut r = r;
