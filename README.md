@@ -32,6 +32,7 @@ board-tui puts a Vercel Board in your terminal. You can read channels, threads a
 - [Performance](#performance)
 - [Screenshots](#screenshots)
 - [Building and releasing](#building-and-releasing)
+- [Contributing](#contributing)
 
 ## Install
 
@@ -254,7 +255,11 @@ git tag v0.1.0 && git push origin v0.1.0
 2. It publishes them with `SHA256SUMS` on the GitHub release for that tag. If you created the release on github.com first, it adds the files to that release.
 3. It updates `Formula/board-tui.rb` for Homebrew.
 
-A tag such as `v0.2.0-rc.1` becomes a pre-release and leaves Homebrew alone. [CI](.github/workflows/ci.yml) runs clippy and the tests on Linux and builds on macOS and Windows for every push and pull request.
+A tag such as `v0.2.0-rc.1` becomes a pre-release and leaves Homebrew alone. [CI](.github/workflows/ci.yml) runs clippy and the tests on Linux and builds on macOS and Windows for every push and pull request. It also checks that commit messages follow [Conventional Commits](CONTRIBUTING.md#commit-messages).
+
+## Contributing
+
+Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), for example `feat(tui): move a card to any column with m` or `fix: …`. [CONTRIBUTING.md](CONTRIBUTING.md) lists the types and rules. Turn the check on in your clone with `git config core.hooksPath .githooks`.
 
 ## License
 

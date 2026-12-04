@@ -32,6 +32,7 @@ board-tui 把 Vercel Board 搬进终端：读频道、话题和任务，看它�
 - [性能](#性能)
 - [截图](#截图)
 - [构建与发布](#构建与发布)
+- [参与贡献](#参与贡献)
 
 ## 安装
 
@@ -254,7 +255,11 @@ git tag v0.1.0 && git push origin v0.1.0
 2. 把构建结果和 `SHA256SUMS` 发布到这个 tag 的 GitHub Release。如果你先在 github.com 上创建了 Release，就把文件加到那个 Release 里。
 3. 更新 Homebrew 用的 `Formula/board-tui.rb`。
 
-`v0.2.0-rc.1` 这样的 tag 会发布成预发布版本，并且不更新 Homebrew。[CI](.github/workflows/ci.yml) 在每次推送和 PR 时跑：Linux 上运行 clippy 和测试，macOS 和 Windows 上只编译。
+`v0.2.0-rc.1` 这样的 tag 会发布成预发布版本，并且不更新 Homebrew。[CI](.github/workflows/ci.yml) 在每次推送和 PR 时跑：Linux 上运行 clippy 和测试，macOS 和 Windows 上只编译，同时检查提交信息是否符合[约定式提交](CONTRIBUTING.zh-CN.md#提交信息)。
+
+## 参与贡献
+
+提交信息遵循 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/zh-hans/v1.0.0/)（约定式提交），例如 `feat(tui): move a card to any column with m`、`fix: …`。类型和规则见 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。在自己的 clone 里运行 `git config core.hooksPath .githooks` 即可开启本地检查。
 
 ## 许可
 
