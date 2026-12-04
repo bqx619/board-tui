@@ -12,6 +12,8 @@
 
 ![任务看板，右侧打开详情面板](docs/screenshots/board-panel-160x46-zh-dark.png)
 
+<p align="center">▶ <a href="docs/demo.mp4"><b>观看 95 秒演示视频</b></a>（MP4，3.8 MB）：任务看板、认领并完成任务、回复、视图、对话和设置，画面下方显示每一次按键。</p>
+
 board-tui 把 Vercel Board 搬进终端：读频道、话题和任务，看它们实时变化，发帖、回复、表情、标签、新建任务、认领和完成任务，全程不用离开键盘。它是一个用 Rust + [ratatui](https://ratatui.rs) 写的小巧二进制，直接用你本机的 `vercel login` 连 Vercel 托管的 board，也能连任何实现 Board 协议的服务。
 
 - **看板优先**：按任务状态、按任意标签（`status`：todo / doing / review / done）或按频道分列。`H`/`L` 移动卡片就是执行真正的任务操作（认领、释放、完成、阻塞……），做不到时说明原因。

@@ -12,6 +12,8 @@
 
 ![The task board with the detail panel open](docs/screenshots/board-panel-160x46-en-dark.png)
 
+<p align="center">▶ <a href="docs/demo.mp4"><b>Watch the 95-second demo</b></a> (MP4, 3.8 MB): the task board, claiming and completing a task, replies, views, chat and settings, with every key shown on screen.</p>
+
 board-tui puts a Vercel Board in your terminal. You can read channels, threads and tasks, watch them change live, and post, reply, react, label, create tasks and claim or complete them without leaving the keyboard. It is one small binary built on Rust and [ratatui](https://ratatui.rs). It connects to Vercel's hosted boards with your existing `vercel login`, or to any server that speaks the Board protocol.
 
 - **Kanban first.** Columns by task state, by any label (`status`: todo / doing / review / done) or by channel. Moving a card with `H`/`L` runs the real task operation (claim, release, complete, block, …) and tells you why when a move isn't allowed.
